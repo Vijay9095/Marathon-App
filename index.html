@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RunTimer Pro - Pace Challenge App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #3a86ff;
+            --secondary: #8338ec;
+            --success: #06d6a0;
+            --warning: #ffd166;
+            --danger: #ef476f;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --border-radius: 12px;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            padding: 25px 20px;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.8rem;
+            color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        /* Main App Area */
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 992px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Control Panel */
+        .control-panel, .timer-display {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+        }
+        
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .panel-title i {
+            font-size: 1.8rem;
+        }
+        
+        /* Input Groups */
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+        
+        .input-with-unit {
+            display: flex;
+            align-items: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        
+        .input-with-unit:focus-within {
+            border-color: var(--primary);
+        }
+        
+        .input-with-unit input {
+            flex: 1;
+            border: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            outline: none;
+        }
+        
+        .unit {
+            background-color: #f0f4ff;
+            padding: 0 20px;
+            font-weight: 600;
+            color: var(--primary);
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+        
+        /* Challenge Selection */
+        .challenge-selection {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .challenge-selection {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .challenge-card {
+            background-color: #f8f9ff;
+            border: 2px solid #e0e6ff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(58, 134, 255, 0.1);
+        }
+        
+        .challenge-card.active {
+            background-color: #e8f0ff;
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(58, 134, 255, 0.15);
+        }
+        
+        .challenge-card i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .challenge-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .challenge-card p {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        /* Button Styles */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 576px) {
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 18px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(58, 134, 255, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: #f0f4ff;
+            color: var(--primary);
+            border: 2px solid #d0ddff;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0ebff;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #e03a5f;
+        }
+        
+        /* Timer Display */
+        .timer-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .timer {
+            font-size: 5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-family: 'Roboto', monospace;
+            letter-spacing: 2px;
+        }
+        
+        @media (max-width: 576px) {
+            .timer {
+                font-size: 3.5rem;
+            }
+        }
+        
+        .target-display {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .pace-indicator {
+            font-size: 1.3rem;
+            background-color: #f0f7ff;
+            padding: 15px 25px;
+            border-radius: 50px;
+            margin-bottom: 30px;
+            font-weight: 500;
+            color: var(--primary);
+        }
+        
+        .progress-container {
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .status-message {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            width: 100%;
+            text-align: center;
+            display: none;
+        }
+        
+        .status-success {
+            background-color: rgba(6, 214, 160, 0.1);
+            color: #058a6a;
+            border: 1px solid rgba(6, 214, 160, 0.3);
+        }
+        
+        .status-warning {
+            background-color: rgba(255, 209, 102, 0.1);
+            color: #c9a437;
+            border: 1px solid rgba(255, 209, 102, 0.3);
+        }
+        
+        .status-danger {
+            background-color: rgba(239, 71, 111, 0.1);
+            color: #c7365c;
+            border: 1px solid rgba(239, 71, 111, 0.3);
+        }
+        
+        /* Results Panel */
+        .results-panel {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .results-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            color: var(--secondary);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        
+        .result-card {
+            background-color: #f8f9ff;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .result-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .result-label {
+            font-size: 1rem;
+            color: var(--gray);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid #e0e0e0;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Instructions */
+        .instructions {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-top: 40px;
+        }
+        
+        .instructions h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 15px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .control-panel, .timer-display, .results-panel, .instructions {
+                padding: 20px;
+            }
+            
+            .timer {
+                font-size: 4rem;
+            }
+            
+            .target-display {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .logo h1 {
+                font-size: 2rem;
+            }
+            
+            header p {
+                font-size: 1rem;
+            }
+            
+            .timer {
+                font-size: 3rem;
+            }
+            
+            .btn {
+                padding: 15px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Vignesh Personal App</h1>
+            <div class="logo">
+                <i class="fas fa-stopwatch"></i>
+                
+                <h1>RunTimer Pro</h1>
+            </div>
+            <p>Set your target time and distance, then race against the clock! Perfect for achieving your running goals like completing 10K in 1 hour.</p>
+        </header>
+        
+        <div class="app-container">
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <div class="panel-title">
+                    <i class="fas fa-cogs"></i>
+                    <h2>Challenge Settings</h2>
+                </div>
+                
+                <div class="input-group">
+                    <label for="target-time"><i class="fas fa-clock"></i> Target Time</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="target-time" min="1" max="300" value="60" placeholder="60">
+                        <div class="unit">Minutes</div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="target-distance"><i class="fas fa-road"></i> Target Distance</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="target-distance" min="1" max="100" value="10" step="0.1" placeholder="10">
+                        <div class="unit">Kilometers</div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label><i class="fas fa-flag-checkered"></i> Select Challenge</label>
+                    <div class="challenge-selection">
+                        <div class="challenge-card active" data-time="60" data-distance="10">
+                            <i class="fas fa-bolt"></i>
+                            <h3>10K in 60 min</h3>
+                            <p>6:00 min/km pace</p>
+                        </div>
+                        <div class="challenge-card" data-time="30" data-distance="5">
+                            <i class="fas fa-running"></i>
+                            <h3>5K in 30 min</h3>
+                            <p>6:00 min/km pace</p>
+                        </div>
+                        <div class="challenge-card" data-time="120" data-distance="21.1">
+                            <i class="fas fa-medal"></i>
+                            <h3>Half Marathon</h3>
+                            <p>21.1K in 2 hours</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="start-btn">
+                        <i class="fas fa-play"></i> Start Challenge
+                    </button>
+                    <button class="btn btn-secondary" id="pause-btn" disabled>
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button class="btn btn-danger" id="reset-btn">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Timer Display -->
+            <div class="timer-display">
+                <div class="panel-title">
+                    <i class="fas fa-stopwatch"></i>
+                    <h2>Challenge Timer</h2>
+                </div>
+                
+                <div class="timer" id="display-timer">00:00:00</div>
+                <div class="target-display" id="target-display">Target: 10K in 60:00</div>
+                <div class="pace-indicator" id="pace-indicator">Required Pace: 6:00 min/km</div>
+                
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Progress: <span id="progress-percent">0%</span></span>
+                        <span><span id="completed-distance">0.0</span> / <span id="total-distance">10</span> km</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+                
+                <div class="status-message" id="status-message">
+                    <!-- Status messages will appear here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results Panel -->
+        <div class="results-panel" id="results-panel">
+            <div class="results-title">
+                <i class="fas fa-chart-line"></i>
+                <h2>Challenge Results</h2>
+            </div>
+            
+            <div class="results-grid">
+                <div class="result-card">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <div class="result-value" id="result-pace">0:00</div>
+                    <div class="result-label">Average Pace (min/km)</div>
+                </div>
+                
+                <div class="result-card">
+                    <i class="fas fa-flag-checkered"></i>
+                    <div class="result-value" id="result-time">00:00</div>
+                    <div class="result-label">Finish Time</div>
+                </div>
+                
+                <div class="result-card">
+                    <i class="fas fa-bullseye"></i>
+                    <div class="result-value" id="result-status">--</div>
+                    <div class="result-label">Target Status</div>
+                </div>
+                
+                <div class="result-card">
+                    <i class="fas fa-fire"></i>
+                    <div class="result-value" id="result-calories">0</div>
+                    <div class="result-label">Calories Burned</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> How to Use RunTimer Pro(developed by Vignesh)</h3>
+            <ol>
+                <li><strong>Set your challenge:</strong> Choose a preset challenge or enter your own target time and distance.</li>
+                <li><strong>Start the timer:</strong> Click "Start Challenge" when you begin your run.</li>
+                <li><strong>Monitor your pace:</strong> Keep an eye on the timer and progress bar to see if you're on track.</li>
+                <li><strong>Check your progress:</strong> The progress bar shows how much distance you should have covered by the current time.</li>
+                <li><strong>Finish the challenge:</strong> Stop the timer when you complete your distance and see if you beat your target!</li>
+                <li><strong>Tip:</strong> For accuracy, use a GPS running app alongside this timer to track your actual distance.</li>
+            </ol>
+            <p style="margin-top: 15px; color: var(--primary); font-weight: 500;"><i class="fas fa-lightbulb"></i> Example: To complete 10K in 1 hour, you need to maintain a 6:00 min/km pace.</p>
+        </div>
+        
+        <footer>
+            <p>Vignesh &copy; 2026 | Designed for runners to achieve their pace goals</p>
+            <p style="margin-top: 5px;">This is a responsive web app - works perfectly on mobile, tablet, and desktop!</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const targetTimeInput = document.getElementById('target-time');
+            const targetDistanceInput = document.getElementById('target-distance');
+            const startBtn = document.getElementById('start-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const displayTimer = document.getElementById('display-timer');
+            const targetDisplay = document.getElementById('target-display');
+            const paceIndicator = document.getElementById('pace-indicator');
+            const progressPercent = document.getElementById('progress-percent');
+            const completedDistance = document.getElementById('completed-distance');
+            const totalDistance = document.getElementById('total-distance');
+            const progressFill = document.getElementById('progress-fill');
+            const statusMessage = document.getElementById('status-message');
+            const resultsPanel = document.getElementById('results-panel');
+            const challengeCards = document.querySelectorAll('.challenge-card');
+            
+            // Results elements
+            const resultPace = document.getElementById('result-pace');
+            const resultTime = document.getElementById('result-time');
+            const resultStatus = document.getElementById('result-status');
+            const resultCalories = document.getElementById('result-calories');
+            
+            // Timer variables
+            let timer = null;
+            let seconds = 0;
+            let isRunning = false;
+            let targetTime = 60; // minutes
+            let targetDistance = 10; // kilometers
+            let requiredPace = 6.0; // min/km
+            
+            // Initialize the app
+            function initApp() {
+                updateTargetDisplay();
+                calculateRequiredPace();
+            }
+            
+            // Update target display
+            function updateTargetDisplay() {
+                const timeFormatted = formatTime(targetTime * 60);
+                targetDisplay.textContent = `Target: ${targetDistance}K in ${timeFormatted}`;
+                totalDistance.textContent = targetDistance;
+            }
+            
+            // Calculate required pace
+            function calculateRequiredPace() {
+                requiredPace = targetTime / targetDistance;
+                paceIndicator.textContent = `Required Pace: ${formatPace(requiredPace)} min/km`;
+            }
+            
+            // Format time as HH:MM:SS
+            function formatTime(totalSeconds) {
+                const hrs = Math.floor(totalSeconds / 3600);
+                const mins = Math.floor((totalSeconds % 3600) / 60);
+                const secs = totalSeconds % 60;
+                
+                if (hrs > 0) {
+                    return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                } else {
+                    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                }
+            }
+            
+            // Format pace as M:SS
+            function formatPace(minutes) {
+                const mins = Math.floor(minutes);
+                const secs = Math.round((minutes - mins) * 60);
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+            
+            // Update the timer display
+            function updateTimerDisplay() {
+                displayTimer.textContent = formatTime(seconds);
+            }
+            
+            // Update progress
+            function updateProgress() {
+                // Calculate what percentage of time has passed
+                const timePercentage = (seconds / (targetTime * 60)) * 100;
+                
+                // Calculate how much distance should be completed by now
+                const expectedDistance = (seconds / (targetTime * 60)) * targetDistance;
+                
+                // Update UI
+                progressPercent.textContent = `${Math.min(100, Math.round(timePercentage))}%`;
+                completedDistance.textContent = expectedDistance.toFixed(1);
+                progressFill.style.width = `${Math.min(100, timePercentage)}%`;
+                
+                // Check if user is on track
+                checkPaceStatus(expectedDistance);
+            }
+            
+            // Check if user is on pace
+            function checkPaceStatus(expectedDistance) {
+                // In a real app, you would get actual distance from GPS
+                // For this demo, we'll simulate based on pace
+                
+                // Simulate user's actual distance (for demo purposes)
+                // In reality, this would come from GPS data
+                const userPaceFactor = 1.0; // 1.0 means on pace, <1 means behind, >1 means ahead
+                const simulatedActualDistance = expectedDistance * userPaceFactor;
+                
+                // Show status messages
+                if (seconds > 0) {
+                    const percentDeviation = ((simulatedActualDistance - expectedDistance) / expectedDistance) * 100;
+                    
+                    if (percentDeviation > 5) {
+                        showStatusMessage("Great! You're ahead of your target pace!", "success");
+                    } else if (percentDeviation < -5) {
+                        showStatusMessage("Speed up! You're behind your target pace.", "danger");
+                    } else {
+                        showStatusMessage("Good! You're right on target pace.", "success");
+                    }
+                }
+            }
+            
+            // Show status message
+            function showStatusMessage(message, type) {
+                statusMessage.textContent = message;
+                statusMessage.className = "status-message";
+                
+                if (type === "success") {
+                    statusMessage.classList.add("status-success");
+                } else if (type === "warning") {
+                    statusMessage.classList.add("status-warning");
+                } else if (type === "danger") {
+                    statusMessage.classList.add("status-danger");
+                }
+                
+                statusMessage.style.display = "block";
+            }
+            
+            // Hide status message
+            function hideStatusMessage() {
+                statusMessage.style.display = "none";
+            }
+            
+            // Start the timer
+            function startTimer() {
+                if (isRunning) return;
+                
+                isRunning = true;
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                
+                timer = setInterval(function() {
+                    seconds++;
+                    updateTimerDisplay();
+                    updateProgress();
+                    
+                    // Auto-stop if target time is reached
+                    if (seconds >= targetTime * 60) {
+                        stopTimer();
+                        showResults();
+                        showStatusMessage("Time's up! Challenge complete.", "warning");
+                    }
+                }, 1000);
+            }
+            
+            // Pause the timer
+            function pauseTimer() {
+                if (!isRunning) return;
+                
+                isRunning = false;
+                clearInterval(timer);
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                showStatusMessage("Timer paused", "warning");
+            }
+            
+            // Stop the timer
+            function stopTimer() {
+                isRunning = false;
+                clearInterval(timer);
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+            }
+            
+            // Reset the timer
+            function resetTimer() {
+                stopTimer();
+                seconds = 0;
+                updateTimerDisplay();
+                progressFill.style.width = "0%";
+                progressPercent.textContent = "0%";
+                completedDistance.textContent = "0.0";
+                hideStatusMessage();
+                resultsPanel.style.display = "none";
+            }
+            
+            // Show results
+            function showResults() {
+                const finishTime = seconds;
+                const actualDistance = targetDistance; // In real app, this would come from GPS
+                const averagePace = finishTime / 60 / actualDistance;
+                
+                // Calculate if target was achieved
+                const targetSeconds = targetTime * 60;
+                let statusText, statusColor;
+                
+                if (finishTime <= targetSeconds) {
+                    statusText = "Target Achieved!";
+                    statusColor = "green";
+                } else {
+                    statusText = "Missed Target";
+                    statusColor = "red";
+                }
+                
+                // Calculate calories (rough estimate)
+                const calories = Math.round(actualDistance * 60); // Approx 60 calories per km
+                
+                // Update results display
+                resultPace.textContent = formatPace(averagePace);
+                resultTime.textContent = formatTime(finishTime);
+                resultStatus.textContent = statusText;
+                resultStatus.style.color = statusColor;
+                resultCalories.textContent = calories;
+                
+                // Show results panel
+                resultsPanel.style.display = "block";
+            }
+            
+            // Handle challenge card selection
+            challengeCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Remove active class from all cards
+                    challengeCards.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked card
+                    this.classList.add('active');
+                    
+                    // Update inputs with card data
+                    const time = parseInt(this.getAttribute('data-time'));
+                    const distance = parseFloat(this.getAttribute('data-distance'));
+                    
+                    targetTimeInput.value = time;
+                    targetDistanceInput.value = distance;
+                    
+                    // Update app state
+                    targetTime = time;
+                    targetDistance = distance;
+                    
+                    updateTargetDisplay();
+                    calculateRequiredPace();
+                    resetTimer();
+                });
+            });
+            
+            // Handle input changes
+            targetTimeInput.addEventListener('input', function() {
+                targetTime = parseInt(this.value) || 1;
+                updateTargetDisplay();
+                calculateRequiredPace();
+                resetTimer();
+            });
+            
+            targetDistanceInput.addEventListener('input', function() {
+                targetDistance = parseFloat(this.value) || 1;
+                updateTargetDisplay();
+                calculateRequiredPace();
+                resetTimer();
+            });
+            
+            // Handle button clicks
+            startBtn.addEventListener('click', startTimer);
+            pauseBtn.addEventListener('click', pauseTimer);
+            resetBtn.addEventListener('click', resetTimer);
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Space to start/pause
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    if (isRunning) {
+                        pauseTimer();
+                    } else {
+                        startTimer();
+                    }
+                }
+                
+                // R to reset
+                if (e.code === 'KeyR') {
+                    resetTimer();
+                }
+            });
+            
+            // Initialize the app
+            initApp();
+        });
+    </script>
+</body>
+</html>
